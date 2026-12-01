@@ -22,6 +22,10 @@ fail() {
     exit 1
 }
 
+if ! git remote get-url "origin" >"/dev/null" 2>&1
+then exec git revert "$@"
+fi
+
 SEQUENCER_HEAD="$(git rev-parse --git-path "sequencer/head")"
 if [ -f "$SEQUENCER_HEAD" ]
 then BASE="$(cat "$SEQUENCER_HEAD")"
@@ -56,11 +60,6 @@ COMMIT="$(git rev-parse "HEAD")"
 TREE="$(git rev-parse "HEAD^{tree}")"
 
 REMOTE_URL="$(git remote get-url "origin")"
-if [ -z "$REMOTE_URL" ]
-then
-    echo "no remote \"origin\"" >&2
-    exit 1
-fi
 
 REPO="$(echo "$REMOTE_URL" | sed 's/^https:\/\/github\.com\///; s/^git@github\.com://; s/\.git$//')"
 case "$REMOTE_URL" in
