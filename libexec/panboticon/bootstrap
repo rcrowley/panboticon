@@ -129,6 +129,16 @@ EOF
     ssh "$NAME" sudo tee "/usr/local/bin/xdg-open" >"/dev/null" <<'EOF'
 #!/bin/sh
 set -e
+if [ "$REX_BLOCK" ] && command -v "rex" >"/dev/null" 2>&1
+then
+    if [ "$1" ]
+    then exec rex open "$@"
+    fi
+    while read URL
+    do rex open "$URL"
+    done
+    exit
+fi
 if [ "$1" ]
 then
     for URL in "$@"
